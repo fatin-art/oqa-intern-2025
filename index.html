@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Scan or Type Form with Records</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: #f8faff;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    /* Default for all cards */
+    .card {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* Override for the records view (make it wide) */
+    #recordsView.card {
+      max-width: 90%;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container py-4">
+    <!-- FORM VIEW -->
+    <div id="formView" class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title mb-4">📦 OQA</h3>
+        <form id="scanForm" autocomplete="off">
+          <div class="row">
+            <!-- First Column -->
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="date" class="form-label">Date</label>
+                <input id="date" name="date" type="date" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label for="model" class="form-label">Model</label>
+                <input id="model" name="model" type="text" class="form-control" placeholder="Scan or type model" />
+              </div>
+              <div class="mb-3">
+                <label for="pnumber" class="form-label">P / Number</label>
+                <input id="pnumber" name="pnumber" type="text" class="form-control"
+                  placeholder="Scan or type P/Number" />
+              </div>
+              <div class="mb-3">
+                <label for="twnc" class="form-label">12 NC Number</label>
+                <input id="twnc" name="twnc" type="text" class="form-control" placeholder="Scan or type 12 NC" />
+              </div>
+              <div class="mb-3">
+                <label for="fgt" class="form-label">FGT</label>
+                <input id="fgt" name="fgt" type="text" class="form-control" placeholder="Scan or type FGT" />
+              </div>
+            </div>
+            <!-- Second Column -->
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="aqlLevel" class="form-label">AQL Level</label>
+                <select id="aqlLevel" name="aqlLevel" class="form-select">
+                  <option>I</option>
+                  <option>II</option>
+                  <option>III</option>
+                  <option>IV</option>
+                  <option>V</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="lotSize" class="form-label">Lot Size</label>
+                <input id="lotSize" name="lotSize" type="text" class="form-control" readonly />
+              </div>
+              <div class="mb-3">
+                <div class="row">
+                  <div class="col">
+                    <label for="ctnQty" class="form-label">Ctn Qty</label>
+                    <input id="ctnQty" name="ctnQty" type="number" class="form-control" placeholder="Ctn Qty"
+                      oninput="calcLotSize()" />
+                  </div>
+                  <div class="col">
+                    <label for="totalCtn" class="form-label">Total Ctn</label>
+                    <input id="totalCtn" name="totalCtn" type="number" class="form-control" placeholder="Total Ctn"
+                      oninput="calcLotSize()" />
+                  </div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="samplingQty" class="form-label">Total Sampling qty</label>
+                <input id="samplingQty" name="samplingQty" type="text" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label for="outLot" class="form-label">Outgoing Lot #</label>
+                <input id="outLot" name="outLot" type="text" class="form-control" />
+              </div>
+              <div class="mb-3">
+                <label for="timeStamp" class="form-label">Time Stamp</label>
+                <input id="timeStamp" name="timeStamp" type="text" class="form-control" readonly />
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary" id="submitBtn">💾 Save</button>
+            <button type="button" class="btn btn-outline-secondary" onclick="switchView('recordsView')">📑 View
+              Records</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- RECORDS VIEW -->
+    <div id="recordsView" class="card shadow-sm hidden mt-4">
+      <div class="card-body">
+        <div class="top-actions">
+          <button type="button" class="btn btn-outline-primary btn-sm" onclick="switchView('formView')">⬅ Back to
+            Form</button>
+          <button type="button" class="btn btn-outline-danger btn-sm" id="clearStorageBtn">🗑 Clear All Saved
+            Data</button>
+        </div>
+        <h3 class="card-title mb-3">💾 Saved Records</h3>
+        <div class="table-responsive">
+          <table id="recordsTable" class="table table-bordered table-striped align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Model</th>
+                <th>P/Number</th>
+                <th>12 NC Number</th>
+                <th>FGT</th>
+                <th>AQL Level</th>
+                <th>Ctn Qty</th>
+                <th>Total Ctn</th>
+                <th>Lot Size</th>
+                <th>Total Sampling qty</th>
+                <th>Outgoing Lot #</th>
+                <th>Time Stamp</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <button class="btn btn-secondary btn-sm" onclick="prevPage()">⬅ Previous</button>
+          <span id="pageInfo" class="fw-bold"></span>
+          <button class="btn btn-secondary btn-sm" onclick="nextPage()">Next ➡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const form = document.getElementById("scanForm");
+    let records = JSON.parse(localStorage.getItem("records")) || [];
+    let currentPage = 1;
+    const pageSize = 30;
+
+    function switchView(viewId) {
+      document.getElementById("formView").classList.add("hidden");
+      document.getElementById("recordsView").classList.add("hidden");
+      document.getElementById(viewId).classList.remove("hidden");
+      if (viewId === "recordsView") renderTable();
+    }
+
+
+    // Calculate Lot Size
+    function calcLotSize() {
+      let qty = parseInt(document.getElementById("ctnQty").value) || 0;
+      let total = parseInt(document.getElementById("totalCtn").value) || 0;
+      document.getElementById("lotSize").value = qty * total;
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", async () => {
+      let record = {
+        date: document.getElementById("date").value,
+        model: document.getElementById("model").value,
+        pnumber: document.getElementById("pnumber").value,
+        twnc: document.getElementById("twnc").value,
+        fgt: document.getElementById("fgt").value,
+        aqlLevel: document.getElementById("aqlLevel").value,
+        ctnQty: document.getElementById("ctnQty").value,
+        totalCtn: document.getElementById("totalCtn").value,
+        lotSize: document.getElementById("lotSize").value,
+        samplingQty: document.getElementById("samplingQty").value,
+        outLot: document.getElementById("outLot").value,
+        timeStamp: document.getElementById("timeStamp").value,
+        drawingCounter: localStorage.getItem("drawingCounter") || 1,
+        samplingRows: JSON.stringify([]) // if you want to keep empty for now
+      };
+
+      if (!record.date || !record.model || !record.pnumber || !record.twnc || !record.fgt) {
+        alert("⚠ Please fill in all required fields.");
+        return;
+      }
+
+      let res = await fetch("save_record.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record)
+      });
+      let data = await res.json();
+
+      if (data.status === "success") {
+        alert("✅ Record saved to database!");
+        form.reset();
+      } else {
+        alert("❌ Error: " + data.message);
+      }
+    });
+
+
+
+    document.getElementById("clearStorageBtn").addEventListener("click", () => {
+      if (confirm("⚠ Are you sure you want to clear all saved records?")) {
+        localStorage.removeItem("records");
+        records = [];
+        renderTable();
+        alert("🗑 All saved records cleared!");
+      }
+    });
+
+    async function renderTable() {
+      let tbody = document.querySelector("#recordsTable tbody");
+      tbody.innerHTML = "";
+
+      // fetch records from PHP/MySQL
+      let res = await fetch("get_records.php");
+      let records = await res.json();
+
+      let start = (currentPage - 1) * pageSize;
+      let end = start + pageSize;
+      let pageRecords = records.slice(start, end);
+
+      pageRecords.forEach((record, index) => {
+        let row = document.createElement("tr");
+        row.innerHTML = `
+      <td>${start + index + 1}</td>
+      <td>${record.report_date}</td>
+      <td>${record.model}</td>
+      <td>${record.p_number}</td>
+      <td>${record.nc_number}</td>
+      <td>${record.fgt}</td>
+      <td>${record.aql_level}</td>
+      <td>${record.ctn_qty}</td>
+      <td>${record.total_ctn}</td>
+      <td>${record.lot_size}</td>
+      <td>${record.total_sampling}</td>
+      <td>${record.out_lot}</td>
+      <td>${record.timestamp}</td>
+      <td>
+        <button class="btn btn-sm btn-warning me-1" onclick="editRecord(${start + index})">Edit</button>
+        <button class="btn btn-sm btn-success me-1" onclick="addOQA(${start + index})">Add OQA</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteRecord(${start + index})">Delete</button>
+      </td>
+    `;
+        tbody.appendChild(row);
+      });
+
+      document.getElementById("pageInfo").textContent =
+        "Page " + currentPage + " of " + Math.max(1, Math.ceil(records.length / pageSize));
+    }
+
+    function nextPage() {
+      if (currentPage * pageSize < records.length) {
+        currentPage++;
+        renderTable();
+      }
+    }
+
+    function prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderTable();
+      }
+    }
+
+    async function addOQA(index) {
+      // fetch all records from database
+      let res = await fetch("get_records.php");
+      let records = await res.json();
+
+      // pick the correct record
+      let record = records[index];
+
+      const params = new URLSearchParams();
+      params.append("date", record.report_date);
+      params.append("model", record.model);
+      params.append("pnumber", record.p_number);
+      params.append("twnc", record.nc_number);
+      params.append("fgt", record.fgt);
+      params.append("aqlLevel", record.aql_level);
+      params.append("ctnQty", record.ctn_qty);
+      params.append("totalCtn", record.total_ctn);
+      params.append("lotSize", record.lot_size);
+      params.append("samplingQty", record.total_sampling);
+      params.append("outLot", record.out_lot);
+      params.append("timeStamp", record.timestamp);
+
+      // keep drawingCounter logic the same
+      let drawingCounter = parseInt(localStorage.getItem("drawingCounter")) || 1;
+      params.append("drawingCounter", drawingCounter);
+      localStorage.setItem("drawingCounter", drawingCounter + 1);
+
+      // redirect with params
+      window.location.href = `./oqa.html?${params.toString()}`;
+    }
+
+
+    async function editRecord(index) {
+      // 1. Get records from MySQL
+      let res = await fetch("get_records.php");
+      let records = await res.json();
+
+      // 2. Pick the record
+      let record = records[index];
+
+      // 3. Fill form fields
+      document.getElementById("date").value = record.report_date;
+      document.getElementById("model").value = record.model;
+      document.getElementById("pnumber").value = record.p_number;
+      document.getElementById("twnc").value = record.nc_number;
+      document.getElementById("fgt").value = record.fgt;
+      document.getElementById("aqlLevel").value = record.aql_level;
+      document.getElementById("ctnQty").value = record.ctn_qty;
+      document.getElementById("totalCtn").value = record.total_ctn;
+      document.getElementById("lotSize").value = record.lot_size;
+      document.getElementById("samplingQty").value = record.total_sampling;
+      document.getElementById("outLot").value = record.out_lot;
+
+      // 4. Remove old record from DB
+      await fetch("delete_record.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `id=${record.id}`
+      });
+
+      // 5. Switch view to form
+      switchView("formView");
+    }
+
+    async function deleteRecord(index) {
+      if (!confirm("❌ Delete this record?")) return;
+
+      // 1. Get records from DB
+      let res = await fetch("get_records.php");
+      let records = await res.json();
+
+      // 2. Select the record to delete
+      let record = records[index];
+
+      // 3. Send delete request to server
+      await fetch("delete_record.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `id=${record.id}`
+      });
+
+      // 4. Refresh table
+      renderTable();
+    }
+
+    // Initialize drawingCounter in localStorage if it doesn't exist
+    if (!localStorage.getItem("drawingCounter")) {
+      localStorage.setItem("drawingCounter", "1");
+    }
+
+    // Enter key moves to next field
+    document.querySelectorAll("#scanForm input, #scanForm select").forEach((input, index, inputs) => {
+      input.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          let next = inputs[index + 1];
+          if (next) {
+            next.focus();
+          } else {
+            document.getElementById("submitBtn").click();
+          }
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,187 @@
+.add-btn {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 6px;
+  font-size: 12px;
+  color: #0066cc;
+  background: #f0f8ff;
+  border: 1px solid #99c2ff;
+  border-radius: 4px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: all 0.2s ease;
+}
+
+.add-btn:hover {
+  background: #cce0ff;
+  color: #003d99;
+}
+
+
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+  th, td { border: 1px solid #000; padding: 4px; text-align: center; }
+  .criteria { text-align: left; }
+  input { width: 50px; text-align: center; }
+  .accepted { background: #c6efce; color: #006100; }
+  .rejected { background: #ffc7ce; color: #9c0006; }
+
+.qr-preview {
+  margin-top: 4px;
+  text-align: center;
+}
+.qr-preview svg {
+  max-width: 100px;
+  max-height: 30px;
+  display: block;
+  margin: 0 auto;
+}
+
+
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      margin: 0;
+      padding: 20px;
+    }
+
+    /* 🔹 Whole page border */
+    .report-container {
+      border: 3px solid #000;
+      padding: 10px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px;
+      margin-bottom: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .logo {
+      width: 80px;
+      margin-right: 10px;
+    }
+
+    .company-info {
+      font-size: 10px;
+      line-height: 1.2;
+    }
+
+    .report-title {
+      font-size: 18px;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .sub-title {
+      font-size: 13px;
+      text-align: right;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    td {
+      padding: 6px 10px;
+      font-size: 13px;
+      border: none; /* no cell borders */
+    }
+
+    /* Only style input cells as boxed fields */
+    .input-box {
+      border: 1px solid #000;
+      padding: 4px 6px;
+      font-size: 13px;
+      width: 95%;
+      box-sizing: border-box;
+    }
+
+    .row-flex {
+      display: flex;
+      gap: 5px;
+    }
+
+    .row-flex input {
+      width: 100%;
+    }
+
+    .remark-box {
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .qr {
+      width: 100px;
+      height: 100px;
+      margin-top: 5px;
+    }
+
+        body { font-family: Helvetica, sans-serif; font-size: 12px; padding: 16px; }
+    table { border-collapse: collapse; width: 100%; table-layout: fixed; margin:0 0 8px 0; }
+    th, td { border: 1px solid #000; padding: 6px 8px; vertical-align: middle; }
+    th { background: #f4f4f4; text-align: center; }
+    .label { background:#f4f4f4; font-weight:700; text-align:left; padding-left:8px; }
+    .criteria { text-align:left; font-weight:700; padding-left:8px; }
+    .criteria span { display:block; font-weight:400; font-size:12px; color:#222; margin-top:4px; line-height:1.2; }
+    input { width:100%; box-sizing:border-box; border:0; padding:6px 4px; text-align:center; font-size:14px; }
+    input:focus { outline:2px solid #8fbefc; background:#eaf3ff; }
+    .okng { width:7%; min-width:56px; }
+    .add-btn { font-size: 12px; padding: 2px 6px; margin-left:6px; cursor: pointer; }
+    #samplingTable thead th { vertical-align: middle; }
+    .accepted-cell { background:#e6ffe6; font-weight:700; text-align:center; }
+    .rejected-cell { background:#f9c9c9; font-weight:700; text-align:center; }
+    .qr-preview { margin-top: 4px; text-align: center; }
+
+
+
+
+
+   
+  @media print {
+       .no-print {
+    display: none !important;
+  }
+    body, .report-container {
+      width: 1000%;
+      height: 1000%;
+      margin: 0;
+      padding: 0;
+      font-size: 10px; /* Reduc e font size for better fit */
+  
+    }
+    table {
+      page-break-inside: avoid;
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .qr {
+      width: 60px;
+      height: 60px;
+    }
+    input, select {
+      padding: 2px;
+      font-size: 10px;
+    }
+    .header, .footer {
+      position: fixed;
+      width: 100%;
+    }
+    .header {
+      top: 0;
+    }
+    .footer {
+      bottom: 0;
+    }
+  }
+

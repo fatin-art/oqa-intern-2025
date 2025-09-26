@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+  <meta charset="utf-8" />
+  <title>AQL Report Input Table (Enter moves down columns)</title>
+</head>
+<body>
+<div class="report-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <img src="https://i.postimg.cc/yx801nMz/PNE.png" alt="Logo" class="logo">
+        <div class="company-info">
+          NO 23 Jalan Firma 1, Kawasan Perinductrian Tebrau 1,<br>
+          81100 Johor Baharu, Johor, Malaysia.<br>
+          Tel +607-354 4999(6 lines) Fax +607-355 6178/351 8695
+        </div>
+      </div>
+      <div>
+        <div class="report-title">Outgoing Quality Report</div>
+        <div class="sub-title">Quality Department</div>
+      </div>
+    </div>
+   <!-- Main Table -->
+<table>
+  <!-- 🔹 Divider row -->
+  <tr>
+    <td colspan="5" style="border-top:2px solid #000;"></td>
+  </tr>
+  <tr>
+    <td>Date</td>
+    <td><input type="date" id="date" class="input-box"disabled></td>
+    <td>AQL Level</td>
+<td>
+  <select id="aqlLevel" class="input-box" disabled>
+    <option>I</option>
+    <option>II</option>
+    <option>III</option>
+    <option>IV</option>
+    <option>V</option>
+  </select>
+</td>
+    <td rowspan="5" class="remark-box">
+      Remark : Drawing No:<span id="drawingNo">1</span><br><br>
+      Outgoing Lot #<br>
+      <input type="text" id="outLot" class="input-box" oninput="generateQR()"disabled><br>
+      <canvas id="qrCanvas" class="qr"></canvas>
+    </td>
+  </tr>
+  <tr>
+    <td>Model</td>
+    <td><input type="text" id="model" class="input-box"disabled></td>
+    <td>Lot Size</td>
+    <td><span id="lotSize" class="input-box"disabled></span></td>
+  </tr>
+  <tr>
+    <td>P/Number</td>
+    <td><input type="text" id="pNumber" class="input-box"disabled></td>
+    <td>Ctn Qty / Total Ctn</td>
+    <td>
+      <div class="row-flex">
+        <input type="number" id="ctnQty" placeholder="Ctn Qty" class="input-box" oninput="calcLotSize()"disabled>
+        <input type="number" id="totalCtn" placeholder="Total Ctn" class="input-box" oninput="calcLotSize()"disabled>
+      </div>
+    </td>
+  </tr>
+  <tr>
+    <td>12 NC Number</td>
+    <td><input type="text" id="ncNumber" class="input-box"disabled></td>
+    <td>Total Sampling qty</td>
+    <td><input type="text" id="samplingQty" class="input-box"disabled></td>
+  </tr>
+  <tr>
+    <td>FGT</td>
+    <td><input type="text" id="fgt" class="input-box" disabled></td>
+    <td>Time Stamp</td>
+    <td><input type="text" id="timeStamp" class="input-box" disabled></td>
+  </tr>
+</table>
+  <!-- Main Table -->
+<table>
+  <!-- 🔹 Divider row -->
+  <tr>
+    <td colspan="5" style="border-top:2px solid #000;"></td>
+  </tr>
+<!-- ================= INSPECTION TABLE ================= -->
+<table id="inspectionTable" aria-label="Inspection table">
+  <colgroup>
+    <col style="width:30%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+  </colgroup>
+  <tr>
+    <td class="label">AQL Sampling Qty (Lot)</td>
+    <td colspan="2"><input data-col="1" type="text" placeholder="Scan / type"></td>
+    <td colspan="2"><input data-col="2" type="text" placeholder="Scan / type"></td>
+    <td colspan="2"><input data-col="3" type="text" placeholder="Scan / type"></td>
+    <td colspan="2"><input data-col="4" type="text" placeholder="Scan / type"></td>
+    <td colspan="2"><input data-col="5" type="text" placeholder="Scan / type"></td>
+  </tr>
+  <tr>
+    <td class="label">PNE lot No.[Scan]</td>
+    <td colspan="2"><input data-col="1" type="text" placeholder="Scan / type"></td>
+    <td colspan="2"><input data-col="2" type="text" placeholder="Scan / type"></td>
+    <td colspan="2"><input data-col="3" type="text" placeholder="Scan / type"></td>
+    <td colspan="2"><input data-col="4" type="text" placeholder="Scan / type"></td>
+    <td colspan="2"><input data-col="5" type="text" placeholder="Scan / type"></td>
+  </tr>
+  <tr>
+    <td class="label" rowspan="3">Production Lot # [Carton ID Scan]</td>
+    <td colspan="2"><input data-col="1" type="text" placeholder="Scan / type "></td>
+    <td colspan="2"><input data-col="2" type="text" placeholder="Scan / type "></td>
+    <td colspan="2"><input data-col="3" type="text" placeholder="Scan / type "></td>
+    <td colspan="2"><input data-col="4" type="text" placeholder="Scan / type "></td>
+    <td colspan="2"><input data-col="5" type="text" placeholder="Scan / type "></td>
+  </tr>
+  <tr>
+    <td colspan="2"><input data-col="1" type="text" placeholder=""></td>
+    <td colspan="2"><input data-col="2" type="text" placeholder=""></td>
+    <td colspan="2"><input data-col="3" type="text" placeholder=""></td>
+    <td colspan="2"><input data-col="4" type="text" placeholder=""></td>
+    <td colspan="2"><input data-col="5" type="text" placeholder=""></td>
+  </tr>
+  <tr>
+    <td colspan="2"><input data-col="1" type="text" placeholder=""></td>
+    <td colspan="2"><input data-col="2" type="text" placeholder=""></td>
+    <td colspan="2"><input data-col="3" type="text" placeholder=""></td>
+    <td colspan="2"><input data-col="4" type="text" placeholder=""></td>
+    <td colspan="2"><input data-col="5" type="text" placeholder=""></td>
+  </tr>
+  <!-- Checking Criteria / Result header -->
+  <tr>
+    <th>Checking Criteria / Result</th>
+    <th class="okng">OK</th><th class="okng">NG</th>
+    <th class="okng">OK</th><th class="okng">NG</th>
+    <th class="okng">OK</th><th class="okng">NG</th>
+    <th class="okng">OK</th><th class="okng">NG</th>
+    <th class="okng">OK</th><th class="okng">NG</th>
+  </tr>
+  <!-- Data rows: each column has two cells (OK and NG) -->
+  <tr data-criteria="solder">
+    <td class="criteria">Solderability
+      <span>To check on solderability of received goods such as solder short, blow hole, solder ball, non-wetting, solder crack, no solder, insufficient solder, and etc.</span>
+    </td>
+    <td class="okng"><input data-col="1" type="text" inputmode="numeric" class="ok" placeholder="OK"></td>
+    <td class="okng"><input data-col="1" type="text" inputmode="numeric" class="ng" placeholder="NG"></td>
+    <td class="okng"><input data-col="2" type="text" inputmode="numeric" class="ok" placeholder="OK"></td>
+    <td class="okng"><input data-col="2" type="text" inputmode="numeric" class="ng" placeholder="NG"></td>
+    <td class="okng"><input data-col="3" type="text" inputmode="numeric" class="ok" placeholder="OK"></td>
+    <td class="okng"><input data-col="3" type="text" inputmode="numeric" class="ng" placeholder="NG"></td>
+    <td class="okng"><input data-col="4" type="text" inputmode="numeric" class="ok" placeholder="OK"></td>
+    <td class="okng"><input data-col="4" type="text" inputmode="numeric" class="ng" placeholder="NG"></td>
+    <td class="okng"><input data-col="5" type="text" inputmode="numeric" class="ok" placeholder="OK"></td>
+    <td class="okng"><input data-col="5" type="text" inputmode="numeric" class="ng" placeholder="NG"></td>
+  </tr>
+  <tr data-criteria="wire">
+    <td class="criteria">Wire/Cable
+      <span>To check wire dressing done correctly, no copper exposed/damaged, no lifted, no missing, no tear off, loosen/over-pressed and etc.</span>
+    </td>
+    <td class="okng"><input data-col="1" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="1" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="2" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="2" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="3" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="3" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="4" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="4" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="5" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="5" type="text" inputmode="numeric" class="ng"></td>
+  </tr>
+  <tr data-criteria="component">
+    <td class="criteria">Component
+      <span>To check assembled components are correct, no missing, no lifted, no slanting, no reverse, no damage and etc.</span>
+    </td>
+    <td class="okng"><input data-col="1" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="1" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="2" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="2" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="3" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="3" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="4" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="4" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="5" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="5" type="text" inputmode="numeric" class="ng"></td>
+  </tr>
+  <tr data-criteria="appearance">
+    <td class="criteria">Appearance/Cosmetics
+      <span>To check no scratches, discolouration, copper exposed, dent, damages and etc.</span>
+    </td>
+    <td class="okng"><input data-col="1" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="1" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="2" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="2" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="3" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="3" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="4" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="4" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="5" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="5" type="text" inputmode="numeric" class="ng"></td>
+  </tr>
+  <tr data-criteria="carton">
+    <td class="criteria">Carton information
+      <span>To check all information on master carton label is correct such as model, stockcode, cust part no, job no, lot no, qty, label colour and etc.</span>
+    </td>
+    <td class="okng"><input data-col="1" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="1" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="2" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="2" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="3" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="3" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="4" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="4" type="text" inputmode="numeric" class="ng"></td>
+    <td class="okng"><input data-col="5" type="text" inputmode="numeric" class="ok"></td>
+    <td class="okng"><input data-col="5" type="text" inputmode="numeric" class="ng"></td>
+  </tr>
+</table>
+<!-- ================= SAMPLING TABLE ================= -->
+ 
+<table id="samplingTable" aria-label="Sampling table">
+  <colgroup>
+    <col style="width:30%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+  </colgroup>
+  <thead>
+    <tr>
+      <th>
+        Sampling #
+        <button id="addRowBtn" class="add-btn" type="button">➕ Add Scan Row</button>
+      </th>
+      <th colspan="2">OQA Sampling Ser No</th>
+      <th colspan="2">OQA Sampling Ser No</th>
+      <th colspan="2">OQA Sampling Ser No</th>
+      <th colspan="2">OQA Sampling Ser No</th>
+      <th colspan="2">OQA Sampling Ser No</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+<!-- ================= SUMMARY ================= -->
+<table id="summaryTable">
+  <colgroup>
+    <col style="width:30%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+    <col style="width:7%"><col style="width:7%">
+  </colgroup>
+  <tbody>
+    <tr data-criteria="solderability">
+      <td><strong>Solderability Acceptance Level</strong></td>
+      <td colspan="2" id="solderability-0" class="center"></td>
+      <td colspan="2" id="solderability-1" class="center"></td>
+      <td colspan="2" id="solderability-2" class="center"></td>
+      <td colspan="2" id="solderability-3" class="center"></td>
+      <td colspan="2" id="solderability-4" class="center"></td>
+    </tr>
+    <tr data-criteria="wirecable">
+      <td><strong>Wire Cable Acceptance Level</strong></td>
+      <td colspan="2" id="wirecable-0" class="center"></td>
+      <td colspan="2" id="wirecable-1" class="center"></td>
+      <td colspan="2" id="wirecable-2" class="center"></td>
+      <td colspan="2" id="wirecable-3" class="center"></td>
+      <td colspan="2" id="wirecable-4" class="center"></td>
+    </tr>
+    <tr data-criteria="component">
+      <td><strong>Component Acceptance Level</strong></td>
+      <td colspan="2" id="component-0" class="center"></td>
+      <td colspan="2" id="component-1" class="center"></td>
+      <td colspan="2" id="component-2" class="center"></td>
+      <td colspan="2" id="component-3" class="center"></td>
+      <td colspan="2" id="component-4" class="center"></td>
+    </tr>
+    <tr data-criteria="appearance">
+      <td><strong>Appearance & Cosmetic Acceptance Level</strong></td>
+      <td colspan="2" id="appearance-0" class="center"></td>
+      <td colspan="2" id="appearance-1" class="center"></td>
+      <td colspan="2" id="appearance-2" class="center"></td>
+      <td colspan="2" id="appearance-3" class="center"></td>
+      <td colspan="2" id="appearance-4" class="center"></td>
+    </tr>
+    <tr data-criteria="carton">
+      <td><strong>Carton Acceptance Level</strong></td>
+      <td colspan="2" id="carton-0" class="center"></td>
+      <td colspan="2" id="carton-1" class="center"></td>
+      <td colspan="2" id="carton-2" class="center"></td>
+      <td colspan="2" id="carton-3" class="center"></td>
+      <td colspan="2" id="carton-4" class="center"></td>
+    </tr>
+    <tr>
+      <td><strong>Overall Lot Status - Accepted</strong></td>
+      <td colspan="2" id="overall-accepted-0" class="center accepted-cell">0</td>
+      <td colspan="2" id="overall-accepted-1" class="center accepted-cell">0</td>
+      <td colspan="2" id="overall-accepted-2" class="center accepted-cell">0</td>
+      <td colspan="2" id="overall-accepted-3" class="center accepted-cell">0</td>
+      <td colspan="2" id="overall-accepted-4" class="center accepted-cell">0</td>
+    </tr>
+    <tr>
+      <td><strong>Overall Lot Status - Rejected</strong></td>
+      <td colspan="2" id="overall-rejected-0" class="center rejected-cell">0</td>
+      <td colspan="2" id="overall-rejected-1" class="center rejected-cell">0</td>
+      <td colspan="2" id="overall-rejected-2" class="center rejected-cell">0</td>
+      <td colspan="2" id="overall-rejected-3" class="center rejected-cell">0</td>
+      <td colspan="2" id="overall-rejected-4" class="center rejected-cell">0</td>
+    </tr>
+    <tr>
+      <td><strong>OQA Sampling Status</strong></td>
+      <td colspan="2" id="sampling-status-0" class="center"></td>
+      <td colspan="2" id="sampling-status-1" class="center"></td>
+      <td colspan="2" id="sampling-status-2" class="center"></td>
+      <td colspan="2" id="sampling-status-3" class="center"></td>
+      <td colspan="2" id="sampling-status-4" class="center"></td>
+    </tr>
+    <tr>
+      <td class="criteria">Inspected By [Scan ID]</td>
+      <td colspan="2">
+        <input data-col="1" type="text" placeholder="Scan ID 1" class="inspector-input">
+        <div class="qr-preview" id="qr-preview-1">
+          <img data-col="1" width="80" height="80" style="display: none;" />
+        </div>
+      </td>
+      <td colspan="2">
+        <input data-col="2" type="text" placeholder="Scan ID 2" class="inspector-input">
+        <div class="qr-preview" id="qr-preview-2">
+          <img data-col="2" width="80" height="80" style="display: none;" />
+        </div>
+      </td>
+      <td colspan="2">
+        <input data-col="3" type="text" placeholder="Scan ID 3" class="inspector-input">
+        <div class="qr-preview" id="qr-preview-3">
+          <img data-col="3" width="80" height="80" style="display: none;" />
+        </div>
+      </td>
+      <td colspan="2">
+        <input data-col="4" type="text" placeholder="Scan ID 4" class="inspector-input">
+        <div class="qr-preview" id="qr-preview-4">
+          <img data-col="4" width="80" height="80" style="display: none;" />
+        </div>
+      </td>
+      <td colspan="2">
+        <input data-col="5" type="text" placeholder="Scan ID 5" class="inspector-input">
+        <div class="qr-preview" id="qr-preview-5">
+          <img data-col="5" width="80" height="80" style="display: none;" />
+        </div>
+      </td>
+      </tr>
+<!-- ✅ New Rejected Row -->
+<tr>
+  <td class="criteria">Rejected Lot No.</td>
+  <td colspan="2"><input data-col="1" type="text" placeholder="Lot No." class="reject-input"></td>
+  <td colspan="2"><input data-col="2" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="3" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="4" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="5" type="text" placeholder="" class="reject-input"></td>
+</tr>
+<tr>
+  <td class="criteria">Rejected Qty</td>
+  <td colspan="2"><input data-col="1" type="text" placeholder="Qty" class="reject-input"></td>
+  <td colspan="2"><input data-col="2" type="text" placeholder="Qty" class="reject-input"></td>
+  <td colspan="2"><input data-col="3" type="text" placeholder="Qty" class="reject-input"></td>
+  <td colspan="2"><input data-col="4" type="text" placeholder="Qty" class="reject-input"></td>
+  <td colspan="2"><input data-col="5" type="text" placeholder="Qty" class="reject-input"></td>
+</tr>
+<tr>
+  <td class="criteria">Rejected %</td>
+  <td colspan="2"><input data-col="1" type="text" placeholder="%" class="reject-input"></td>
+  <td colspan="2"><input data-col="2" type="text" placeholder="%" class="reject-input"></td>
+  <td colspan="2"><input data-col="3" type="text" placeholder="%" class="reject-input"></td>
+  <td colspan="2"><input data-col="4" type="text" placeholder="%" class="reject-input"></td>
+  <td colspan="2"><input data-col="5" type="text" placeholder="%" class="reject-input"></td>
+</tr>
+<tr>
+  <td class="criteria">Reject Details</td>
+  <td colspan="2"><input data-col="1" type="text" placeholder="Details" class="reject-input"></td>
+  <td colspan="2"><input data-col="2" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="3" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="4" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="5" type="text" placeholder="" class="reject-input"></td>
+</tr>
+<tr>
+  <td class="criteria">Immediate Action</td>
+  <td colspan="2"><input data-col="1" type="text" placeholder="Action" class="reject-input"></td>
+  <td colspan="2"><input data-col="2" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="3" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="4" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="5" type="text" placeholder="" class="reject-input"></td>
+</tr>
+<tr>
+  <td class="criteria">Containment Results</td>
+  <td colspan="2"><input data-col="1" type="text" placeholder="Results" class="reject-input"></td>
+  <td colspan="2"><input data-col="2" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="3" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="4" type="text" placeholder="" class="reject-input"></td>
+  <td colspan="2"><input data-col="5" type="text" placeholder="" class="reject-input"></td>
+</tr>
+<!-- ✅ Conclusion Row -->
+<tr>
+  <td class="criteria" colspan="11" style="padding:20px; font-size:11px; line-height:1.6;">
+    <table style="width:100%; border:none; text-align:center; margin-bottom:20px;">
+      <tr>
+        <!-- Verified By with QR -->
+        <td style="width:50%; text-align:center; vertical-align:top;">
+          <strong>Verified By</strong><br><br>
+          <input type="text" id="verifyScan" placeholder="Scan ID" class="inspector-input"><br>
+          <div class="qr-preview" id="qr-signature">
+            <img id="qr-signature-img" width="80" height="80" style="display:none; margin:10px auto;" />
+          </div>
+          <br>Hasmiza<br>
+          <em>QC Supervisor</em>
+        </td>
+        <!-- Approved By with Scan ID + QR + Name -->
+        <td style="width:50%; text-align:center; vertical-align:top;">
+          <strong>Approved By</strong><br><br>
+          <input type="text" id="approveScan" placeholder="Scan ID" class="inspector-input"><br>
+          <div class="qr-preview" id="qr-approve">
+            <img id="qr-approve-img" width="80" height="80" style="display:none; margin:10px auto;" />
+          </div>
+         <br>Muhammad Aiman Haikal<br>
+          <em>Quality Engineer</em>
+        </td>
+      </tr>
+    </table>
+    <!-- Certification Statement -->
+  <div style="font-size: 11px; line-height: 1.5; margin-top: 10px;">
+  <div style="text-align: center;">
+    This is to certify that the inspected lot has undergone quality visual inspection
+    and evaluation in accordance with <strong>IPC-A-610 (Acceptability of Electronic Assemblies)</strong> standards.
+  </div>
+  <div style="text-align: center;">
+    All applicable acceptance criteria have been applied, and the lot has been found to be in full compliance.
+  </div>
+  <div style="text-align: center;">
+    Accordingly, the lot has been accepted as meeting the required workmanship and quality standards outlined in IPC-A-610,
+    as per the specified class level.
+  </div>
+</div>
+  </td>
+</tr>
+</tbody>
+</table>
+<script>
+  //code 2
+    let qr = new QRious({
+      element: document.getElementById('qrCanvas'),
+      size: 100,
+      value: ''
+    });
+    // Calculate Lot Size
+   function calcLotSize() {
+  let qty = parseInt(document.getElementById("ctnQty").value) || 0;
+  let total = parseInt(document.getElementById("totalCtn").value) || 0;
+  document.getElementById("lotSize").textContent = qty * total;
+}
+
+    // Generate QR Code
+    // Generate QR Code
+  function generateQR() {
+    let outLot = document.getElementById("outLot").value;
+    qr.value = outLot;
+  }
+
+  // Auto-update timestamp every second
+  setInterval(() => {
+    let now = new Date();
+    document.getElementById("timeStamp").value = now.toLocaleString();
+  }, 1000);
+
+  // Enter key navigation
+  document.querySelectorAll('input, select').forEach((element, index, elements) => {
+    element.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const nextIndex = index + 1;
+        if (nextIndex < elements.length) {
+          elements[nextIndex].focus();
+        }
+      }
+    });
+  });
+
+  // Auto-increment drawing number when Outgoing Lot # is filled and Enter is pressed
+  document.getElementById('outLot').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.value.trim() !== '') {
+      let currentDrawingNo = parseInt(document.getElementById("drawingNo").textContent) || 1;
+      document.getElementById("drawingNo").textContent = currentDrawingNo;
+    }
+  });
+//code1
+document.addEventListener('DOMContentLoaded', () => {
+  const NUM_CARTONS = 5;
+  const MAX_ROWS = 100;
+  const samplingTableBody = document.querySelector('#samplingTable tbody');
+  const addRowBtn = document.getElementById('addRowBtn');
+  const criteriaList = ['solder','wire','component','appearance','carton'];
+  const idMap = {
+    solder: 'solderability',
+    wire: 'wirecable',
+    component: 'component',
+    appearance: 'appearance',
+    carton: 'carton'
+  };
+  // Function to create a row for the sampling table
+  function createRow(idx) {
+    const tr = document.createElement('tr');
+    const tdIndex = document.createElement('td');
+    tdIndex.textContent = idx;
+    tdIndex.style.textAlign = "center";
+    tr.appendChild(tdIndex);
+    for (let col = 1; col <= NUM_CARTONS; col++) {
+      const td = document.createElement('td');
+      td.colSpan = 2;
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.placeholder = "Scan / type";
+      inp.setAttribute('data-col', col);
+      inp.setAttribute('data-row', idx);
+      td.appendChild(inp);
+      tr.appendChild(td);
+    }
+    return tr;
+  }
+  // Initialize with 5 rows
+  for (let i = 1; i <= 5; i++) samplingTableBody.appendChild(createRow(i));
+  // Add a new row when the button is clicked
+addRowBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  const currentRows = samplingTableBody.querySelectorAll('tr').length;
+  if (currentRows < MAX_ROWS) {
+    samplingTableBody.appendChild(createRow(currentRows + 1));
+    attachEventListeners();
+    buildSequence();
+  }
+  // No focus logic here
+});
+  // Function to build the sequence for Enter key navigation
+  function buildSequence() {
+    const sequence = [];
+    for (let col = 1; col <= NUM_CARTONS; col++) {
+      const inspectionInputs = document.querySelectorAll(`#inspectionTable input[data-col="${col}"]`);
+      sequence.push(...inspectionInputs);
+      const samplingInputs = document.querySelectorAll(`#samplingTable input[data-col="${col}"]`);
+      sequence.push(...samplingInputs);
+      const rejectInputs = document.querySelectorAll(`.reject-input[data-col="${col}"]`);
+      sequence.push(...rejectInputs);
+    }
+    sequence.push(...document.querySelectorAll('.inspector-input'));
+    sequence.forEach((inp, idx) => {
+      inp.onkeydown = e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const next = sequence[idx + 1];
+          if (next) {
+            next.focus();
+            if (typeof next.select === 'function') next.select();
+          }
+        }
+      };
+    });
+    //if (sequence.length) sequence[0].focus();
+  }
+  // Function to calculate the summary for each column
+  function calculateSummary() {
+    const acceptedPerCol = Array(NUM_CARTONS).fill(0);
+    const rejectedPerCol = Array(NUM_CARTONS).fill(0);
+    // Reset criteria cells
+    criteriaList.forEach(crit => {
+      for (let col = 0; col < NUM_CARTONS; col++) {
+        const cell = document.getElementById(`${idMap[crit]}-${col}`);
+        if (cell) cell.textContent = '';
+      }
+    });
+    // Calculate accepted/rejected for each column
+    criteriaList.forEach(crit => {
+      const row = document.querySelector(`tr[data-criteria="${crit}"]`);
+      if (!row) return;
+      for (let col = 1; col <= NUM_CARTONS; col++) {
+        const okVal = parseInt(row.querySelector(`input.ok[data-col="${col}"]`)?.value || "0", 10);
+        const ngVal = parseInt(row.querySelector(`input.ng[data-col="${col}"]`)?.value || "0", 10);
+        let result = '';
+        if (okVal > 0 && ngVal === 0) {
+          result = 'Accepted';
+          acceptedPerCol[col-1]++;
+        } else if (ngVal > 0) {
+          result = 'Rejected';
+          rejectedPerCol[col-1]++;
+        }
+        const cell = document.getElementById(`${idMap[crit]}-${col-1}`);
+        if (cell) cell.textContent = result;
+      }
+    });
+    // Update overall accepted/rejected counts
+    for (let col = 0; col < NUM_CARTONS; col++) {
+      document.getElementById(`overall-accepted-${col}`).textContent = acceptedPerCol[col];
+      document.getElementById(`overall-rejected-${col}`).textContent = rejectedPerCol[col];
+      const statusCell = document.getElementById(`sampling-status-${col}`);
+      if (statusCell) {
+        if (rejectedPerCol[col] > 0) {
+          statusCell.textContent = 'Rejected';
+          statusCell.style.background = '#fdb6b6';
+        } else if (acceptedPerCol[col] > 0) {
+          statusCell.textContent = 'Accepted';
+          statusCell.style.background = '#e6ffe6';
+        } else {
+          statusCell.textContent = '';
+          statusCell.style.background = '';
+        }
+      }
+    }
+    // Calculate rejected quantity and percentage for each column
+    for (let col = 1; col <= NUM_CARTONS; col++) {
+      const okInputs = document.querySelectorAll(`input.ok[data-col="${col}"]`);
+      const ngInputs = document.querySelectorAll(`input.ng[data-col="${col}"]`);
+      let totalOK = 0;
+      let totalNG = 0;
+      okInputs.forEach(input => totalOK += parseInt(input.value) || 0);
+      ngInputs.forEach(input => totalNG += parseInt(input.value) || 0);
+      const rejectedQtyCell = document.querySelector(`.reject-input[data-col="${col}"][placeholder="Qty"]`);
+      const rejectedPercentCell = document.querySelector(`.reject-input[data-col="${col}"][placeholder="%"]`);
+      if (rejectedQtyCell) rejectedQtyCell.value = totalNG;
+      if (rejectedPercentCell && totalOK > 0) {
+        rejectedPercentCell.value = ((totalNG / totalOK) * 100).toFixed(0) + "%";
+      }
+    }
+  }
+  // Attach event listeners to all relevant inputs
+  function attachEventListeners() {
+    document.querySelectorAll('#inspectionTable input.ok, #inspectionTable input.ng').forEach(inp => {
+      inp.addEventListener('input', calculateSummary);
+    });
+    document.querySelectorAll("input.inspector-input").forEach(input => {
+      input.addEventListener("change", () => {
+        let col = input.getAttribute("data-col");
+        let img = document.querySelector(`img[data-col='${col}']`);
+        const scanID = input.value.trim();
+        if (scanID) {
+          const formattedValue = scanID
+            .replace(/^WORKER INFO/i, "WORKER INFO\n")
+            .replace(/Name:/g, "NAME: ")
+            .replace(/Batch:/g, "\nBATCH NO : ")
+            .replace(/Department:/g, "\nDEPARTMENT: ")
+            .replace(/Join Date:/g, "\nJOIN DATE: ");
+          new QRious({
+            element: img,
+            value: formattedValue,
+            size: 80,
+            mime: 'image/png'
+          });
+          img.style.display = 'block';
+        }
+        input.style.display = 'none';
+      });
+    });
+  }
+  // Initial setup
+  attachEventListeners();
+  buildSequence();
+});
+// Function to generate QR when Enter is pressed
+function setupQR(inputId, imgId) {
+  const input = document.getElementById(inputId);
+  const img = document.getElementById(imgId);
+  input.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (this.value.trim() !== "") {
+        const qr = new QRious({
+          value: this.value.trim(),
+          size: 80
+        });
+        img.src = qr.toDataURL("image/png");
+        img.style.display = "block";
+        this.value = "";
+      } else {
+        img.style.display = "none";
+      }
+    }
+  });
+}
+// Setup both Verified By and Approved By QR
+setupQR("verifyScan", "qr-signature-img");
+setupQR("approveScan", "qr-approve-img");
+// New script for updating Rejected Qty and Rejected %
+document.addEventListener("input", function () {
+  for (let col = 1; col <= 5; col++) {
+    // Get the first OK input for the column
+    let okInput = document.querySelector(`#inspectionTable input.ok[data-col="${col}"]`);
+    let totalOK = parseInt(okInput?.value) || 0;
+    // Sum all NG inputs for the column
+    let ngInputs = document.querySelectorAll(`#inspectionTable input.ng[data-col="${col}"]`);
+    let totalNG = 0;
+    ngInputs.forEach(inp => totalNG += parseInt(inp.value) || 0);
+    // Update Rejected Qty field
+    let rejectQtyInput = document.querySelector(`input.reject-input[placeholder="Qty"][data-col="${col}"]`);
+    if (rejectQtyInput) rejectQtyInput.value = totalNG;
+    // Update Rejected % field
+    let rejectPercentInput = document.querySelector(`input.reject-input[placeholder="%"][data-col="${col}"]`);
+    if (rejectPercentInput) {
+      let percent = totalOK > 0 ? ((totalNG / totalOK) * 100).toFixed(0) : 0;
+      rejectPercentInput.value = percent + "%";
+    }
+  }
+});
+</script>
+<div style="text-align: right; font-size: 12px; margin-top: 20px; margin-bottom: 10px;">
+  Form No: 9-03-02/19<br>
+  REV:E    471code
+</div>
+</script>
+<button id="downloadPdf" class="no-print" style="margin: 20px; padding: 10px; background: #007BFF; color: white; border: none; border-radius: 5px; cursor: pointer;">Download as PDF</button>
+<script>
+  // Function to collect all sampling rows
+function collectSamplingRows() {
+  const rows = [];
+  const samplingTable = document.querySelectorAll('#samplingTable tbody tr');
+  samplingTable.forEach((row, rowIndex) => {
+    const rowData = {
+      rowIndex: rowIndex + 1,
+      col1: row.querySelector('input[data-col="1"]').value,
+      col2: row.querySelector('input[data-col="2"]').value,
+      col3: row.querySelector('input[data-col="3"]').value,
+      col4: row.querySelector('input[data-col="4"]').value,
+      col5: row.querySelector('input[data-col="5"]').value,
+    };
+    rows.push(rowData);
+  });
+  return rows;
+}
+// Function to collect all form data
+function collectFormData() {
+  const data = {
+    reportDate: document.getElementById('date').value,
+    aqlLevel: document.getElementById('aqlLevel').value,
+    model: document.getElementById('model').value,
+    lotSize: document.getElementById('lotSize').textContent,
+    pNumber: document.getElementById('pNumber').value,
+    ctnQty: document.getElementById('ctnQty').value,
+    totalCtn: document.getElementById('totalCtn').value,
+    ncNumber: document.getElementById('ncNumber').value,
+    fgt: document.getElementById('fgt').value,
+    outLot: document.getElementById('outLot').value,
+    drawingNo: document.getElementById('drawingNo').textContent,
+    timestamp: document.getElementById('timeStamp').value,
+    samplingRows: collectSamplingRows(),
+  };
+  return data;
+}
+// Function to send data to backend
+function sendDataToBackend(data) {
+  fetch('http://192.168.0.30/QA_OQA/save_checklist.php', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(data),
+  })
+  .then(response => response.json())
+  .then(data => {
+    console.log('Success:', data);
+  })
+  .catch((error) => {
+    console.error('Error:', error);
+  });
+}
+// Attach event listeners to all inputs
+function attachEventListeners() {
+  document.querySelectorAll('input, select').forEach(input => {
+    input.addEventListener('input', () => {
+      const data = collectFormData();
+      sendDataToBackend(data);
+    });
+  });
+}
+// Call attachEventListeners after adding a new row
+addRowBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  e.stopPropagation();
+  const currentRows = samplingTableBody.querySelectorAll('tr').length;
+  if (currentRows < MAX_ROWS) {
+    samplingTableBody.appendChild(createRow(currentRows + 1));
+    attachEventListeners(); // Reattach event listeners
+    buildSequence();
+  }
+});
+// Initial setup
+attachEventListeners();
+  document.getElementById('downloadPdf').addEventListener('click', function () {
+    const { jsPDF } = window.jspdf;
+    const element = document.querySelector('.report-container');
+    // Hide the buttons before export
+    document.querySelectorAll('#downloadPdf, #addRowBtn').forEach(btn => btn.style.display = 'none');
+    // Get element size
+    const contentWidth = element.scrollWidth;
+    const contentHeight = element.scrollHeight + 6.5; // 👈 trim bottom border/whitespace
+    // Create PDF with custom size
+    const pdf = new jsPDF('p', 'pt', [contentWidth, contentHeight]);
+    pdf.html(element, {
+      callback: function (doc) {
+        // Show buttons again
+        document.querySelectorAll('#downloadPdf, #addRowBtn').forEach(btn => btn.style.display = 'inline-block');
+        doc.save('OQR_Report.pdf');
+      },
+      x: 0,
+      y: 0,
+      width: contentWidth,
+      windowWidth: contentWidth
+    });
+  });
+  
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Get URL parameters
+  const urlParams = new URLSearchParams(window.location.search);
+
+  // Populate the fields from URL parameters
+  document.getElementById("date").value = urlParams.get("date");
+  document.getElementById("model").value = urlParams.get("model");
+  document.getElementById("pNumber").value = urlParams.get("pnumber");
+  document.getElementById("ncNumber").value = urlParams.get("twnc");
+  document.getElementById("fgt").value = urlParams.get("fgt");
+
+  // New fields
+  document.getElementById("aqlLevel").value = urlParams.get("aqlLevel");
+  document.getElementById("ctnQty").value = urlParams.get("ctnQty");
+  document.getElementById("totalCtn").value = urlParams.get("totalCtn");
+  document.getElementById("samplingQty").value = urlParams.get("samplingQty");
+  document.getElementById("outLot").value = urlParams.get("outLot");
+
+  // Calculate Lot Size if Ctn Qty and Total Ctn are provided
+  let qty = parseInt(urlParams.get("ctnQty")) || 0;
+  let total = parseInt(urlParams.get("totalCtn")) || 0;
+  document.getElementById("lotSize").textContent = qty * total;
+
+  // Generate QR code for Outgoing Lot #
+  let outLot = urlParams.get("outLot");
+  if (outLot) {
+    let qr = new QRious({
+      element: document.getElementById('qrCanvas'),
+      size: 100,
+      value: outLot
+    });
+  }
+
+  // Set the Drawing No from the URL parameter or localStorage
+  let drawingCounter = urlParams.get("drawingCounter");
+  if (!drawingCounter) {
+    drawingCounter = localStorage.getItem("drawingCounter") || "1";
+  }
+  document.getElementById("drawingNo").textContent = drawingCounter;
+
+  // Call calcLotSize() to ensure Lot Size is updated
+  calcLotSize();
+});
+</script>
+
+</body>
+</html>
+
